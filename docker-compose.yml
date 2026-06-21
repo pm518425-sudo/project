@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: landingpage-postgres
+    environment:
+      POSTGRES_DB: landingpage_db
+      POSTGRES_USER: landingpage_user
+      POSTGRES_PASSWORD: landingpage_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    container_name: landingpage-backend
+    depends_on:
+      - postgres
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/landingpage_db
+      SPRING_DATASOURCE_USERNAME: landingpage_user
+      SPRING_DATASOURCE_PASSWORD: landingpage_password
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: landingpage-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  postgres_data:
